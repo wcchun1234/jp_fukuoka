@@ -41,7 +41,7 @@ function nextStop(){
   const next = list.findIndex((_, j) => !state[stopKey(index,j)]);
   if(next < 0) return '<section class="next-stop"><strong>今日行程已完成</strong></section>';
   const [time,title,,place] = list[next];
-  return `<section class="next-stop"><div><small>下一個未完成站點 · ${time}</small><h2>${title}</h2></div>${link(direction(place),"帶我去","pin")}</section>`;
+  return `<section class="next-stop"><div><small>下一站 · ${time}</small><h2>${title}</h2></div>${title.startsWith("UO") ? button("locate","航班詳情","plane") : link(direction(place),"帶我去","pin")}</section>`;
 }
 function timeline(){
   const day=days[index], list=stops(index);
@@ -49,13 +49,14 @@ function timeline(){
   const title=isBackup(index)?"福岡市內 · 雨天備案":day.title;
   return `<article class="panel">
     <div class="heading"><div><small>第 ${index+1} 日 · 星期${weekday(index)}</small><h2>${title}</h2></div>
-    <span class="progress"><b>${count}</b> / ${list.length} 已完成</span></div>
+    <button class="action density" data-action="density" aria-pressed="${!!state.compact}">${icons.list}${state.compact?"詳細":"精簡"}</button></div>
+    <div class="day-meter"><progress max="${list.length}" value="${count}" aria-label="當日進度"></progress><span class="progress"><b>${count}</b> / ${list.length} 已完成</span></div>
     ${day.alert&&!isBackup(index)?`<div class="notice">${day.alert}</div>`:""}
     ${list.map(([time,title,note,place,url,label,icon="map"],j)=>{
       const id=stopKey(index,j),done=!!state[id];
       return `<div class="stop ${done?"complete":""}">
         <span class="time">${time}</span><span class="node">${icons[icon]}</span>
-        <div><h3>${title}</h3><p>${note}</p>
+        <div><h3><button class="stop-title" data-action="expand" aria-expanded="${!state.compact}">${title}</button></h3><p>${note}</p>
         <div class="buttons">${link(map(place),"地圖","map")}${url?link(url,label,"external",label==="Klook 訂團"?"primary":""):""}</div></div>
         <button class="tick" aria-pressed="${done}" aria-label="完成 ${title}" data-tick="${id}">${done?icons.check:""}</button>
       </div>`;
@@ -101,6 +102,12 @@ function weatherLabel(value){
   if(code===100)return ["sun","天晴"];
   return ["cloud","查看氣象廳"];
 }
+function weatherSummary(){
+  const row=forecast(region()).data[days[index].date];
+  if(!row) return icons.cloud+" 天氣";
+  const [icon,label]=weatherLabel(row[0]);
+  return icons[icon]+" "+row[1]+"–"+row[2]+"°C · "+label;
+}
 function weather(){
   const day=days[index],code=region(),report=forecast(code);
   const {data}=report, issued=report.issuedByDay?.[day.date] || report.issued;
@@ -134,7 +141,10 @@ async function refresh(code,manual=false){
     }
     if(weekly.reportDatetime>=forecast(code).issued)save("weather"+code,{data,issuedByDay,issued:weekly.reportDatetime});
     if(manual)notify("已查閱氣象廳最新資料");
-    if(page==="day"&&region()===code) $(".weather").outerHTML=weather();
+    if(page==="day"&&region()===code){
+      $(".weather").outerHTML=weather();
+      $('[data-action="weatherJump"]').innerHTML=weatherSummary();
+    }
   }catch{if(manual) notify("暫時連接唔到氣象廳，保留上次資料。");}
 }
 function routes(){
@@ -180,7 +190,7 @@ function render(){
   dates();
   document.body.dataset.page=page;
   $(".hero").hidden=page!=="day";
-  const renderers={day:()=>`${nextStop()}<div class="trip-tools"><button data-action="weatherJump">${icons.cloud} 天氣${days[index].tour?"／雨天方案":""}</button><a href="#routes/${index+1}">${icons.route} 今日交通</a></div><div class="grid"><div class="stack">${timeline()}</div><aside class="stack side">${weather()}${index<6?hotelCard(activeHotel()):""}${bookings()}</aside></div>`,
+  const renderers={day:()=>`${nextStop()}<div class="trip-tools"><button data-action="weatherJump">${weatherSummary()}</button><a href="#routes/${index+1}">${icons.route} 交通</a>${days[index].tour?button("quickAlternate",isBackup(index)?"原行程":"雨天方案",""):""}</div><div class="grid"><div class="stack">${timeline()}</div><aside class="stack side">${weather()}${index<6?hotelCard(activeHotel()):""}${bookings()}</aside></div>`,
     routes,hotels:()=>`<div class="grid hotel-grid">${hotelCard(activeHotel(),true)}${hotelCard(1-activeHotel(),true)}</div>`,tasks,money};
   const titles = {routes:"交通導航", hotels:"住宿同返酒店路線", money:"旅費預算"};
   const heading = titles[page] ? `<h1 class="page-title">${titles[page]}</h1>` : "";
@@ -212,11 +222,28 @@ document.addEventListener("click",async e=>{
     b.setAttribute("aria-pressed",state[id]);
     b.innerHTML=state[id]?icons.check:"";
     b.closest(".stop").classList.toggle("complete",state[id]);
-    $(".progress b").textContent=stops(index).filter((s,j)=>state[stopKey(index,j)]).length;
+    const completed=stops(index).filter((s,j)=>state[stopKey(index,j)]).length;
+    $(".progress b").textContent=completed;
+    $(".day-meter progress").value=completed;
     $(".next-stop").outerHTML=nextStop();
     dates();
   }
-  if(action==="alternate"){
+  if(action==="expand"){
+    b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")!=="true");
+  }
+  if(action==="density"){
+    save("compact",!state.compact);
+    b.setAttribute("aria-pressed",state.compact);
+    b.innerHTML=icons.list+(state.compact?"詳細":"精簡");
+    $$(".stop-title").forEach(title=>title.setAttribute("aria-expanded",!state.compact));
+  }
+  if(action==="locate"){
+    const title=$(".stop:not(.complete) .stop-title");
+    title.setAttribute("aria-expanded","true");
+    title.scrollIntoView({block:"center"});
+    title.focus({preventScroll:true});
+  }
+  if(action==="alternate" || action==="quickAlternate"){
     save("alt"+index,!isBackup(index));
     render();
     $("#content").scrollIntoView({block:"start"});

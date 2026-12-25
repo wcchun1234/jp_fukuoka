@@ -175,3 +175,34 @@ body[data-page=routes] #dates{margin-top:20px;margin-bottom:0}
 body[data-page=tasks] .item{min-height:52px}
 .total{background:var(--soft);border-radius:10px;padding:12px 16px}
 @media(min-width:781px){body[data-page=tasks] #content>.stack{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.hotel-grid .hotel{border-top:4px solid var(--blue)}}
+
+/* Keep dates reachable while reading a long day. */
+#dates{position:sticky;top:0;z-index:3;background:var(--paper);padding:8px 0;margin-bottom:8px}
+.hero{margin-bottom:6px}
+#content,.stop{scroll-margin-top:100px}
+nav,#message{z-index:5}
+.day-meter{display:flex;gap:14px;align-items:center;margin:-6px 0 22px;font-size:.83rem;color:var(--muted)}
+.day-meter progress{flex:1;min-width:0;height:6px;border:none;border-radius:6px;overflow:hidden;background:#e5ebe6;accent-color:#21705e}
+progress::-webkit-progress-bar{background:#e5ebe6}
+progress::-webkit-progress-value{background:#21705e}
+.density{flex-shrink:0;min-height:40px}
+.stop-title{text-align:left;min-height:28px}
+.stop-title:after{content:"";display:inline-block;width:6px;height:6px;border:solid #78928a;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 2px 4px 10px}
+.stop-title[aria-expanded=false]:after{transform:rotate(-45deg)}
+.stop h3:has([aria-expanded=false])~*{display:none}
+.stop:has([aria-expanded=false]){padding-bottom:15px}
+.stop.complete .node{background:#21705e;color:white}
+.stop.complete .stop-title{text-decoration:line-through}
+@media(max-width:780px){
+ nav{z-index:6}
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ footer{margin-bottom:14px}
+ .hero{margin-bottom:4px}
+ .heading{align-items:center}
+ .trip-tools>*{font-size:.85rem;flex:auto;padding:4px;gap:3px}
+ .trip-tools .action{font-size:.85rem;padding:4px}
+ .trip-tools svg{width:16px}
+ .stop-title{min-height:34px}
+ .stop h3{margin-top:-3px}
+}
+@media(max-width:380px){.trip-tools>*{font-size:.78rem}.trip-tools a svg{display:none}.density{padding:6px}}
