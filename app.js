@@ -29,10 +29,10 @@ function save(k,v){
   catch {notify("瀏覽器未能儲存，今次開啟期間仍可使用。");}
 }
 function dates(){
-  $("#dates").hidden=page!=="day";
+  $("#dates").hidden=!["day","routes"].includes(page);
   $("#dates").innerHTML=days.map((d,i)=>{
     const complete=stops(i).every((s,j)=>state[stopKey(i,j)]);
-    return `<a href="#day/${i+1}" class="date ${complete?"done":""}" ${index===i?'aria-current="date"':""}>
+    return `<a href="#${page}/${i+1}" class="date ${complete?"done":""}" ${index===i?'aria-current="date"':""}>
       <b>${stamp(d)}</b> <span>${isBackup(i)?"市區":d.area}</span></a>`;
   }).join("");
 }
@@ -102,7 +102,8 @@ function weatherLabel(value){
   return ["cloud","查看氣象廳"];
 }
 function weather(){
-  const day=days[index],code=region(),{issued,data}=forecast(code);
+  const day=days[index],code=region(),report=forecast(code);
+  const {data}=report, issued=report.issuedByDay?.[day.date] || report.issued;
   const row=data[day.date];
   const [icon,label]=row?weatherLabel(row[0]):["cloud",""];
   const time=issued.slice(5,10).replace("-","/")+" "+issued.slice(11,16);
@@ -123,13 +124,15 @@ async function refresh(code,manual=false){
     if(!res.ok) throw Error("forecast");
     const weekly=(await res.json()).find(w=>w.timeSeries[0].areas[0].pops);
     const [conditions,temps]=weekly.timeSeries;
-    const data={...forecast(code).data};
+    const previous=forecast(code);
+    const data={...previous.data};
+    const issuedByDay={...Object.fromEntries(Object.keys(data).map(date=>[date,previous.issued])),...previous.issuedByDay};
     for(const [i,date] of conditions.timeDefines.entries()){
       const area=conditions.areas[0],city=temps.areas[0],j=temps.timeDefines.indexOf(date);
       const row=[area.weatherCodes[i],city.tempsMin[j],city.tempsMax[j],area.pops[i]];
-      if(row.every(s=>s!=null&&s!=="")&&date.slice(0,10)>=japanDay())data[date.slice(0,10)]=row;
+      if(row.every(s=>s!=null&&s!=="")&&date.slice(0,10)>=japanDay()){data[date.slice(0,10)]=row; issuedByDay[date.slice(0,10)]=weekly.reportDatetime;}
     }
-    if(weekly.reportDatetime>=forecast(code).issued)save("weather"+code,{data,issued:weekly.reportDatetime});
+    if(weekly.reportDatetime>=forecast(code).issued)save("weather"+code,{data,issuedByDay,issued:weekly.reportDatetime});
     if(manual)notify("已查閱氣象廳最新資料");
     if(page==="day"&&region()===code) $(".weather").outerHTML=weather();
   }catch{if(manual) notify("暫時連接唔到氣象廳，保留上次資料。");}
@@ -179,7 +182,10 @@ function render(){
   $(".hero").hidden=page!=="day";
   const renderers={day:()=>`${nextStop()}<div class="trip-tools"><button data-action="weatherJump">${icons.cloud} 天氣${days[index].tour?"／雨天方案":""}</button><a href="#routes/${index+1}">${icons.route} 今日交通</a></div><div class="grid"><div class="stack">${timeline()}</div><aside class="stack side">${weather()}${index<6?hotelCard(activeHotel()):""}${bookings()}</aside></div>`,
     routes,hotels:()=>`<div class="grid hotel-grid">${hotelCard(activeHotel(),true)}${hotelCard(1-activeHotel(),true)}</div>`,tasks,money};
-  $("#content").innerHTML=renderers[page]();
+  const titles = {routes:"交通導航", hotels:"住宿同返酒店路線", money:"旅費預算"};
+  const heading = titles[page] ? `<h1 class="page-title">${titles[page]}</h1>` : "";
+  $("#content").innerHTML=heading+renderers[page]();
+  document.title = (page==="day" ? stamp(days[index])+" "+days[index].area : nav[page][1])+"｜福岡冬日旅程";
   if(page==="money")total();
   if(page==="day"&&index===5)$("#content .stack").insertAdjacentHTML("beforeend",panel("溫泉安排",`<p>公眾浴場 10:00–23:00，最後受理 22:15。私人房 90 分鐘，最後受理 21:00。紋身或紋身貼禁止入館。</p><div class="buttons">${link("https://namiha.jp/shisetsu/family/","私人風呂預約")}<a class="action" href="#money/6">參考收費</a></div>`));
 }
