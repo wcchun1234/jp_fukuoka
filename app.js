@@ -16,8 +16,8 @@ const button = (action,label,icon,style="") => `<button class="action ${style}" 
 const panel = (title,body) => `<section class="panel"><h2 class="section-title">${title}</h2>${body}</section>`;
 const activeHotel = () => index<3?0:1;
 const isBackup = i => !!state["alt"+i];
-const stops = i => isBackup(i)?backup:days[i].stops;
-const stopKey = (i,j) => "stop"+i+"-"+(isBackup(i)?"alt":"main")+j;
+const stops = i => isBackup(i)?(days[i].alternative || backup):days[i].stops;
+const stopKey = (i,j) => i===5 ? (isBackup(i)?"stop5-main":"beppu-")+j : "stop"+i+"-"+(isBackup(i)?"alt":"main")+j;
 function notify(message){
   clearTimeout(timer);
   $("#message").textContent=message;
@@ -51,6 +51,7 @@ function timeline(){
     <div class="heading"><div><small>第 ${index+1} 日 · 星期${weekday(index)}</small><h2>${title}</h2></div>
     <button class="action density" data-action="density" aria-pressed="${!!state.compact}">${icons.list}${state.compact?"詳細":"精簡"}</button></div>
     <div class="day-meter"><progress max="${list.length}" value="${count}" aria-label="當日進度"></progress><span class="progress"><b>${count}</b> / ${list.length} 已完成</span></div>
+    ${index===5&&isBackup(index)?'<div class="notice">博多豐一休息，免費接駁車停駛。午餐去運河城。</div>':""}
     ${day.alert&&!isBackup(index)?`<div class="notice">${day.alert}</div>`:""}
     ${list.map(([time,title,note,place,url,label,icon="map"],j)=>{
       const id=stopKey(index,j),done=!!state[id];
@@ -85,17 +86,18 @@ function bookings(){
   </article>`;
 }
 const fallback = {
+  "440000":[],
   "400000":[[270,2,7,60],[202,4,11,50],[200,6,11,30],[201,5,12,30],[202,6,11,60],[200,3,10,40]],
   "410000":[[270,1,7,70],[202,2,10,50],[200,4,12,30],[201,3,12,30],[202,5,11,60],[201,1,10,30]]
 };
-const region = () => index===2&&!isBackup(index)?"410000":"400000";
+const region = () => isBackup(index)?"400000":({2:"410000",5:"440000"}[index]||"400000");
 function forecast(code){
   const local=state["weather"+code];
   return local?.data ? local : {issued:"2026-12-25T11:00",data:Object.fromEntries(fallback[code].map((row,i)=>[days[i].date,row]))};
 }
 function weatherLabel(value){
   const code=Number(value);
-  if([270,271,272,281,282,283,361,371,400,401,402,403,405,406,407,409,411,413,414,420,421,422,423,425,426,427,450].includes(code))return ["snow","有雪或雨"];
+  if([206,270,271,272,281,282,283,361,371,400,401,402,403,405,406,407,409,411,413,414,420,421,422,423,425,426,427,450].includes(code))return ["snow","有雪或雨"];
   if([202,203,206,207,208,212,213,214,220,221,222,223,224,225,226,231,240,250,260,261,300,301,302,303,304,306,308,309,311,313,314,315,316,317,320,321,322,323,324,325,326,327,328,329,340,350].includes(code))return ["rain","有雨"];
   if(code===200)return ["cloud","多雲"];
   if(code===201||code===101)return ["sun","晴間多雲"];
@@ -115,7 +117,7 @@ function weather(){
   const [icon,label]=row?weatherLabel(row[0]):["cloud",""];
   const time=issued.slice(5,10).replace("-","/")+" "+issued.slice(11,16);
   return `<section class="panel weather">
-    <div class="row"><span class="label">${icons.cloud}${code==="410000"?"佐賀":"福岡"}天氣 · ${stamp(day)}</span>
+    <div class="row"><span class="label">${icons.cloud}${code==="440000"?"大分":code==="410000"?"佐賀":"福岡"}天氣 · ${stamp(day)}</span>
       <button aria-label="更新天氣" data-action="refresh">${icons.refresh}</button></div>
     <div class="reading">${icons[icon]}<div>${row?`<strong>${row[1]}–${row[2]}°C</strong><span>${label} · 降水 ${row[3]}%</span>`:"<span>暫時未有呢日嘅預報</span>"}</div></div>
     <p>${isBackup(index)?"市區備案已啟用。先確認團方通知同取消安排。":day.tip}</p>
@@ -170,7 +172,7 @@ function money(){
   return `<div class="grid"><div class="stack">${panel("兩位預算 · 日圓",`<p>按行程估算，未計購物、機票、酒店同一日團。填入你預計嘅開支，下面會自動加總。</p>
   ${expenses.map(([name,hint],i)=>`<label class="expense"><span>${name}<br><small>${hint}</small></span><input type="number" min="0" step="1" inputmode="numeric" data-cost="${i}" value="${state["cost"+i]??""}" placeholder="¥"></label>`).join("")}
   <div class="row total">合計 <output id="total"></output></div>`)}
-  ${panel("一日團 · 港元",`<p>佐賀參考 HK$339／位，兩位 HK$678。糸島以結帳價為準。燒海鮮、採摘及入浴預留自費。</p><div class="buttons">${link(links.itoshima,"糸島團")}${link(links.saga,"佐賀團")}</div>`)}
+  ${panel("一日團 · 港元",`<p>佐賀參考 HK$339／位，兩位 HK$678。糸島同別府以結帳價為準。燒海鮮、採摘及入浴預留自費。</p><div class="buttons">${link(links.itoshima,"糸島團")}${link(links.saga,"佐賀團")}${link(links.beppu,"別府團")}</div>`)}
   </div><div class="stack">${panel("波葉之湯",`<p>普通假日兩位參考價</p>
     <div class="cardline">公眾浴場 <b>¥2,600</b></div><div class="cardline">岩盤浴連入浴 <b>¥4,400</b></div><div class="cardline">私人風呂 90 分鐘 <b>¥4,300</b></div>
     <p class="notice">12/26–1/6 特別收費。紋身或紋身貼禁止入館。</p>
@@ -197,7 +199,7 @@ function render(){
   $("#content").innerHTML=heading+renderers[page]();
   document.title = (page==="day" ? stamp(days[index])+" "+days[index].area : nav[page][1])+"｜福岡冬日旅程";
   if(page==="money")total();
-  if(page==="day"&&index===5)$("#content .stack").insertAdjacentHTML("beforeend",panel("溫泉安排",`<p>公眾浴場 10:00–23:00，最後受理 22:15。私人房 90 分鐘，最後受理 21:00。紋身或紋身貼禁止入館。</p><div class="buttons">${link("https://namiha.jp/shisetsu/family/","私人風呂預約")}<a class="action" href="#money/6">參考收費</a></div>`));
+  if(page==="day"&&index===5&&isBackup(index))$("#content .stack").insertAdjacentHTML("beforeend",panel("溫泉安排",`<p>公眾浴場 10:00–23:00，最後受理 22:15。私人房 90 分鐘，最後受理 21:00。紋身或紋身貼禁止入館。</p><div class="buttons">${link("https://namiha.jp/shisetsu/family/","私人風呂預約")}<a class="action" href="#money/6">參考收費</a></div>`));
 }
 function showTaxi(id){
   const h=hotels[id];

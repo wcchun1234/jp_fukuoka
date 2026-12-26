@@ -6,6 +6,7 @@ const links = {
   airport:"https://www.fukuoka-airport.jp/access/bus2.html",
   airline:"https://www.hkexpress.com/zh-hk/travel-help/check-in-guide",
   itoshima:"https://s.klook.com/c/E3_JDn90XY",
+  beppu:"https://www.klook.com/zh-HK/activity/163598-yufuin-kyushu-wildlife-park-african-safari-dazaifu-one-day-tour/",
   saga:"https://www.klook.com/zh-HK/activity/230588-yutoku-inari-shrine-takeo-onsen-day-tour-with-strawberry-picking/",
   canal:"https://canalcity.co.jp/information/detail/66",
   bayside:"https://www.baysideplace.jp/2026-2027年末年始営業時間のご案内",
@@ -60,10 +61,17 @@ const days = [
   ["13:30","ONE FUKUOKA BLDG.","行生活設計店、書店同咖啡店。先核實除夕營業，休息就留喺地下街。","ONE FUKUOKA BLDG.","https://onefukuoka-building.jp/","商場官網","bag"],
   ["15:30","天神地下街","預 17:30 完成購物，大部分店舖 18:00 收。","天神地下街","https://www.tenchika.com/topics/detail.php?id=585","地下街公告","bag"],
   ["18:30","除夕晚餐 · 跨年蕎麥麵","運河城 Grand Building B1 澄十朗，最後點餐 22:00。燒肉 irori 最後點餐 21:00，建議預約。","日本そば 澄十朗",links.canal,"除夕營業","food"],
-  ["20:00","ONE SESSIONS · 自選倒數","ONE FUKUOKA HOTEL 1 樓 THE CAFE，至翌日 01:00。免入場費，每人點一杯飲品 ¥800 起。預早安排回程。","ONE FUKUOKA HOTEL THE CAFE","https://onefukuokahotel.jp/topics/10777/","活動詳情"]]},
- {date:"2027-01-01",area:"博多港",title:"博多港 · 元旦浸溫泉",tip:"風細先行海濱。天氣差就睇室內魚缸，浸完去運河城。",
-  alert:"博多豐一休息，免費接駁車停駛。午餐改喺運河城食。",
+  ["20:00","ONE SESSIONS · 自選倒數","ONE FUKUOKA HOTEL 1 樓 THE CAFE，至翌日 01:00。翌日早起跟團，建議早走休息。","ONE FUKUOKA HOTEL THE CAFE","https://onefukuokahotel.jp/topics/10777/","活動詳情"]]},
+ {date:"2027-01-01",area:"別府",title:"別府纜車 · 灶地獄 · 由布院",tour:"beppu",
+  tip:"大分市預報只供參考，山上更凍。帶防風防水外套，出發前確認纜車運行及團方通知。",
+  alert:"揀元旦改道嘅纜車套餐。兩位名額、集合時間同門票待確認，次序跟導遊。",
   stops:[
+  ["早上","博多站集合","由渡邊通酒店出發，預早 20 分鐘到。集合出口同時間以憑證為準。","博多駅",links.beppu,"Klook 訂團","train"],
+  ["團內","別府纜車","上鶴見岳望別府灣。大風或結冰時留意停駛安排。","別府ロープウェイ","https://www.beppu-ropeway.co.jp/","運行資訊"],
+  ["團內","灶地獄","睇地熱蒸氣同彩色溫泉池，帶小毛巾浸足湯。","かまど地獄","https://www.beppu-jigoku.com/fee/index.html","開放時間","bath"],
+  ["團內","由布院 · 金鱗湖","先行湖邊，沿湯之坪街道返集合點。帶定小食，元旦個別食店休息。","金鱗湖"],
+  ["回程","返福岡 · 渡邊通","散團後食晚飯，返酒店執行李。",hotels[1].address,"","","bed"]],
+  alternative:[
   ["09:30","酒店早餐","食足早餐，晏少少先食午餐。",hotels[1].address,"","","food"],
   ["10:30","出發去 Bayside Place 博多","搭的士或由天神搭西鐵巴士去博多埠頭，先睇假日班次。","ベイサイドプレイス博多","https://www.baysideplace.jp/access/","交通資料","train"],
   ["11:00","C 館大魚缸 · 港口散步","免費參觀，街頭鋼琴 10:00–17:00。博多港塔休館至 1/3。","ベイサイドプレイス博多",links.bayside,"元旦營業"],
@@ -88,7 +96,7 @@ const backup = [
  ["17:00","波葉之湯","天然溫泉，先查交通及假日收費。","みなと温泉 波葉の湯",links.namiha,"營業時間","bath"]
 ];
 const checklist = [
- ["一日團",["糸島 12/28 確認兩位名額、團費、集合點同取消期限","佐賀 12/29 確認成團、午餐、自費項目同集合點","下載兩團憑證及導遊聯絡資料"]],
+ ["一日團",["糸島 12/28 確認兩位名額、團費、集合點同取消期限","佐賀 12/29 確認成團、午餐、自費項目同集合點","別府 1/1 確認兩位名額、纜車套餐、集合時間及門票","下載各團憑證及導遊聯絡資料"]],
  ["住宿及餐廳",["兩間酒店雙人房、早餐同寄存行李","保存機票及酒店電子憑證","確認除夕晚餐同元旦營業","波葉之湯特別收費，私人風呂先預約"]],
  ["出發前",["護照、旅遊保險及 Visit Japan Web","交通 IC 卡、eSIM 及日圓現金","防風外套、手套、防水鞋及摺傘","充電器、行動電源","出發前 24–48 小時再查天氣、航班、JR 同團方通知"]]
 ];
