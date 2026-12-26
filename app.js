@@ -15,9 +15,10 @@ const link = (url,label,icon="external",style="") => `<a class="action ${style}"
 const button = (action,label,icon,style="") => `<button class="action ${style}" data-action="${action}">${icons[icon]||""}${label}</button>`;
 const panel = (title,body) => `<section class="panel"><h2 class="section-title">${title}</h2>${body}</section>`;
 const activeHotel = () => index<3?0:1;
-const isBackup = i => !!state["alt"+i];
+const isBackup = i => !!days[i].tour && !!state["alt"+i];
 const stops = i => isBackup(i)?(days[i].alternative || backup):days[i].stops;
 function stopKey(i,j){
+  if(i===1) return "aeon-"+j;
   if(i!==5) return "stop"+i+"-"+(isBackup(i)?"alt":"main")+j;
   if(isBackup(i)) return "stop5-main"+j;
   // Keep the saved return journey when inserting the walking stop.
@@ -177,7 +178,7 @@ function money(){
   return `<div class="grid"><div class="stack">${panel("兩位預算 · 日圓",`<p>按行程估算，未計購物、機票、酒店同一日團。填入你預計嘅開支，下面會自動加總。</p>
   ${expenses.map(([name,hint],i)=>`<label class="expense"><span>${name}<br><small>${hint}</small></span><input type="number" min="0" step="1" inputmode="numeric" data-cost="${i}" value="${state["cost"+i]??""}" placeholder="¥"></label>`).join("")}
   <div class="row total">合計 <output id="total"></output></div>`)}
-  ${panel("一日團 · 港元",`<p>佐賀參考 HK$339／位，兩位 HK$678。糸島同由布院以結帳價為準。燒海鮮、採摘及入浴預留自費。</p><div class="buttons">${link(links.itoshima,"糸島團")}${link(links.saga,"佐賀團")}${link(links.beppu,"由布院團")}</div>`)}
+  ${panel("一日團 · 港元",`<p>佐賀參考 HK$339／位，兩位 HK$678。由布院以結帳價為準。採摘及入浴預留自費。</p><div class="buttons">${link(links.saga,"佐賀團")}${link(links.beppu,"由布院團")}</div>`)}
   </div><div class="stack">${panel("波葉之湯",`<p>普通假日兩位參考價</p>
     <div class="cardline">公眾浴場 <b>¥2,600</b></div><div class="cardline">岩盤浴連入浴 <b>¥4,400</b></div><div class="cardline">私人風呂 90 分鐘 <b>¥4,300</b></div>
     <p class="notice">12/26–1/6 特別收費。紋身或紋身貼禁止入館。</p>

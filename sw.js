@@ -1,4 +1,4 @@
-const version = "jp-fukuoka-pages-v6";
+const version = "jp-fukuoka-pages-v7";
 const files = ["./","index.html","style.css","app.js","icons.js","trip.js","itoshima.webp","icon-192.png","icon-512.png","manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));
