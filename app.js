@@ -18,7 +18,7 @@ const activeHotel = () => index<3?0:1;
 const isBackup = i => !!days[i].tour && !!state["alt"+i];
 const stops = i => isBackup(i)?(days[i].alternative || backup):days[i].stops;
 function stopKey(i,j){
-  if(i===1) return "aeon-"+j;
+  if(i===1) return "daimyo-"+j;
   if(i!==5) return "stop"+i+"-"+(isBackup(i)?"alt":"main")+j;
   if(isBackup(i)) return "stop5-main"+j;
   // Keep the saved return journey when inserting the walking stop.
