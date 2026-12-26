@@ -206,3 +206,8 @@ progress::-webkit-progress-value{background:#21705e}
  .stop h3{margin-top:-3px}
 }
 @media(max-width:380px){.trip-tools>*{font-size:.78rem}.trip-tools a svg{display:none}.density{padding:6px}}
+.shortcuts{display:flex;align-items:center;gap:10px}
+.tours{font-weight:750;color:#a63d13;background:#ffebdc;border-radius:10px;padding:10px 14px}
+.tour-card{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.tour-card .action{width:100%;min-height:44px}
+@media(max-width:380px){.shortcuts{gap:5px}.tours,.shortcuts .today{padding:9px 7px;font-size:.83rem}}

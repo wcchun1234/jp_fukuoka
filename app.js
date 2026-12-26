@@ -207,6 +207,19 @@ function render(){
   if(page==="money")total();
   if(page==="day"&&index===5&&isBackup(index))$("#content .stack").insertAdjacentHTML("beforeend",panel("溫泉安排",`<p>公眾浴場 10:00–23:00，最後受理 22:15。私人房 90 分鐘，最後受理 21:00。紋身或紋身貼禁止入館。</p><div class="buttons">${link("https://namiha.jp/shisetsu/family/","私人風呂預約")}<a class="action" href="#money/6">參考收費</a></div>`));
 }
+function showTours(){
+  const tours = days.filter(day => day.tour);
+  const cards = tours.map(day => {
+    const destination = day.tour === "saga" ? "佐賀" : "由布院＋別府";
+    return `<section class="tour-card">
+      <h3>${stamp(day)} · ${destination}</h3>
+      <p>${day.alert}</p>
+      ${link(links[day.tour],"去 Klook 睇"+destination+"團","external","primary")}
+    </section>`;
+  });
+  $("#details").innerHTML = `<h2 id="dialog-title">Klook 一日團</h2>${cards.join("")}`;
+  $("#detail").showModal();
+}
 function showTaxi(id){
   const h=hotels[id];
   const destination=h?h.jp+"\n"+h.address:"福岡空港 国際線ターミナル";
@@ -218,6 +231,7 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("button");
   if(!b)return;
   const action=b.dataset.action;
+  if(action==="tours") showTours();
   if(b.id==="today"){
     const current=today();
     location.hash="day/"+(current<0?1:current+1);
